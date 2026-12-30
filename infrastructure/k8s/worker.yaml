@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aegis-worker
+  namespace: aegis
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: aegis-worker }
+  template:
+    metadata:
+      labels: { app: aegis-worker }
+    spec:
+      containers:
+        - name: worker
+          image: aegis/worker:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: aegis-config }
+            - secretRef: { name: aegis-secrets }

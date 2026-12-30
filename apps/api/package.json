@@ -1,0 +1,32 @@
+{
+  "name": "@aegis/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "node dev.mjs",
+    "start": "node dist/index.js",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@aegis/ai-engine": "1.0.0",
+    "@aegis/config": "1.0.0",
+    "@aegis/db": "1.0.0",
+    "@aegis/detection-engine": "1.0.0",
+    "@aegis/events": "1.0.0",
+    "@aegis/graph-engine": "1.0.0",
+    "@aegis/logging": "1.0.0",
+    "@aegis/response-engine": "1.0.0",
+    "@aegis/risk-engine": "1.0.0",
+    "@aegis/security": "1.0.0",
+    "@aegis/threat-intelligence": "1.0.0",
+    "@aegis/types": "1.0.0",
+    "fastify": "^5.2.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.1"
+  }
+}

@@ -1,0 +1,97 @@
+# AEGIS SOC — reference stack (Postgres + Redis + api + worker + web [+ optional collector])
+# Requires a strong .env / environment overrides. Never run with default secrets.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aegis
+      POSTGRES_USER: aegis
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aegis"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: api
+    environment: &aegis-env
+      NODE_ENV: production
+      DB_DRIVER: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: aegis
+      DB_USER: aegis
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      BUS_DRIVER: redis
+      REDIS_URL: redis://redis:6379
+      AEGIS_JWT_SECRET: ${AEGIS_JWT_SECRET:?set AEGIS_JWT_SECRET}
+      AEGIS_JWT_EXPIRES_IN: ${AEGIS_JWT_EXPIRES_IN:-8h}
+      AEGIS_BOOTSTRAP_EMAIL: ${AEGIS_BOOTSTRAP_EMAIL:-admin@aegis.local}
+      AEGIS_BOOTSTRAP_PASSWORD: ${AEGIS_BOOTSTRAP_PASSWORD:?set AEGIS_BOOTSTRAP_PASSWORD}
+      AEGIS_COLLECTOR_TOKEN: ${AEGIS_COLLECTOR_TOKEN:?set AEGIS_COLLECTOR_TOKEN}
+      AEGIS_ORG_NAME: ${AEGIS_ORG_NAME:-Acme Corporation}
+      AEGIS_ORG_SLUG: ${AEGIS_ORG_SLUG:-acme}
+      API_HOST: 0.0.0.0
+      API_PORT: 4000
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:80}
+      API_CORS_ORIGIN: ${API_CORS_ORIGIN:-http://localhost}
+      AI_PROVIDER: ${AI_PROVIDER:-hybrid}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_OPENAI_API_KEY: ${AI_OPENAI_API_KEY:-}
+      AI_OPENAI_BASE_URL: ${AI_OPENAI_BASE_URL:-https://api.openai.com/v1}
+      AEGIS_SIMULATION_ENABLED: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_JSON: "true"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    ports:
+      - "4000:4000"
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: worker
+    environment: *aegis-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  # Optional simulation agent — only include when you want labeled synthetic telemetry.
+  collector:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: collector
+    environment: *aegis-env
+    depends_on:
+      - api
+    profiles: ["sim"]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: web
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:

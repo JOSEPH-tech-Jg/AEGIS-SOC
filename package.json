@@ -1,0 +1,31 @@
+{
+  "name": "aegis-soc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AEGIS SOC — Adaptive Enterprise Guard & Intelligence System. An AI-native Security Operations Center platform.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "build:packages": "npm run build --workspace packages/types && npm run build --workspace packages/config && npm run build --workspace packages/logging && npm run build --workspace packages/db && npm run build --workspace packages/events && npm run build --workspace packages/detection-engine && npm run build --workspace packages/risk-engine && npm run build --workspace packages/threat-intelligence && npm run build --workspace packages/ai-engine && npm run build --workspace packages/response-engine && npm run build --workspace packages/graph-engine && npm run build --workspace packages/security",
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:worker": "npm run dev --workspace apps/worker",
+    "dev:collector": "npm run dev --workspace apps/collector",
+    "dev:web": "npm run dev --workspace apps/web",
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/start.mjs",
+    "init": "node scripts/init.mjs",
+    "seed": "node scripts/seed.mjs",
+    "simulate": "node scripts/simulate.mjs",
+    "test": "npm run test --workspaces --if-present",
+    "test:api": "npm run test --workspace apps/api",
+    "test:packages": "npm run test --workspace packages/detection-engine && npm run test --workspace packages/events && npm run test --workspace packages/risk-engine && npm run test --workspace packages/ai-engine && npm run test --workspace packages/security",
+    "typecheck": "node scripts/typecheck.mjs",
+    "lint": "node scripts/lint.mjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
